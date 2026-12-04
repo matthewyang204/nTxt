@@ -1,6 +1,9 @@
 #ifndef _OUTPUT_H_
 #define _OUTPUT_H_
 
+#include <stddef.h>
+#include <stdint.h>
+
 #define CHAR_HEIGHT 12
 #define CHAR_WIDTH 8
 
@@ -8,7 +11,11 @@
 #define MAX_COL SCREEN_WIDTH/CHAR_WIDTH
 #define MAX_LINE SCREEN_HEIGHT/CHAR_HEIGHT
 
-inline void setPixelBuf(void* scrbuf, unsigned x, unsigned y, uint16_t color);
+size_t screen_buffer_size(void);
+int init_display(void);
+void present_screen(void* scrbuf);
+
+void setPixelBuf(void* scrbuf, unsigned x, unsigned y, uint16_t color);
 
 void putChar(void* scrbuf, unsigned x, unsigned y, uint8_t chr);
 
@@ -30,9 +37,9 @@ void dispRect(void* scrbuf, int x, int y, int w, int h, int color);
 
 void filledRect(void* scrbuf, int x, int y, int w, int h, int color);
 
-inline void dispHorizLine(void* scrbuf, int x, int y, int l, int color);
+void dispHorizLine(void* scrbuf, int x, int y, int l, int color);
 
-inline void dispVertLine(void* scrbuf, int x, int y, int l, int color);
+void dispVertLine(void* scrbuf, int x, int y, int l, int color);
 
 void dispRect(void* scrbuf, int x, int y, int w, int h, int color);
 

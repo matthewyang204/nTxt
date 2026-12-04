@@ -61,16 +61,25 @@ mem:    0   |   1   |   2   |   ...
 pos: 0      1       2       3       ...
 */
 
+static int min_int(int a, int b){
+    return a < b ? a : b;
+}
+
 int main(int argc, char* argv[]){
     assert_ndless_rev(797);
     cfg_register_fileext("txt", "nTxt");
 
-    uint8_t* scrbuf = (uint8_t*) malloc(SCREEN_BYTES_SIZE);
+    if(!init_display()){
+        printf("LCD initialization failed\n");
+        return 1;
+    }
+
+    uint8_t* scrbuf = (uint8_t*) malloc(screen_buffer_size());
     if(scrbuf == NULL){
 		printf("malloc failed\n");
         return 1;
     }
-    memset(scrbuf,0xFF,SCREEN_BYTES_SIZE);
+    memset(scrbuf,0xFF,screen_buffer_size());
 
     FILE* file = NULL;
     char path[FILENAME_MAX+1];
@@ -140,11 +149,11 @@ int main(int argc, char* argv[]){
         }
         ++fps;
 
-        sleep(10);//i.e. <= 100fps
+        msleep(10);//i.e. <= 100fps
 
         //disp
-        memcpy(SCREEN_BASE_ADDRESS, scrbuf, SCREEN_BYTES_SIZE);
-        memset(scrbuf, 0xFF, SCREEN_BYTES_SIZE);
+        present_screen(scrbuf);
+        memset(scrbuf, 0xFF, screen_buffer_size());
 
         if(softnewline){
             displinep = getline(textbuffer, pos, cursorscreenrow);
@@ -291,7 +300,7 @@ int main(int argc, char* argv[]){
 					cursorscreenrow -= countsoftnewl(clipboard);
 				else{
 					cursorscreenrow -= countnewl(clipboard);
-					cursorscreencol -= getw_nosoftbreak(textbuffer, selectionend) - getw(textbuffer, selectionstart);
+					cursorscreencol -= getw_nosoftbreak(textbuffer, selectionend) - get_column_position(textbuffer, selectionstart);
 				}
 				delselection(textbuffer, selectionstart, selectionend);
 				pos = selectionstart;
@@ -444,7 +453,7 @@ int main(int argc, char* argv[]){
 				cursorscreenrow = countnewl(textbuffer);
 			pos = strchr(textbuffer, '\0') - textbuffer;
 			if(softnewline == FALSE)
-				cursorscreencol = min(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH - 1);
+				cursorscreencol = min_int(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH - 1);
 			selectionend = pos;
 			if(!isKeyPressed(KEY_NSPIRE_SHIFT))
 				selectionstart = pos;
@@ -457,7 +466,7 @@ int main(int argc, char* argv[]){
 			int i;
 			int oldpos = pos;
 			if(softnewline == TRUE){
-				int w = getw(textbuffer, pos);
+				int w = get_column_position(textbuffer, pos);
 				for(i = 0; i < SCREEN_HEIGHT / CHAR_HEIGHT; i++)
 					pos = prevline(textbuffer, pos);
 				pos = gotow(textbuffer, pos, w);
@@ -470,7 +479,7 @@ int main(int argc, char* argv[]){
 				if(w != getw_nosoftbreak(textbuffer, pos)){
 					cursorscreencol -= w - getw_nosoftbreak(textbuffer, pos);
 					if(cursorscreencol < 0)
-						cursorscreencol = min(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH-1);
+						cursorscreencol = min_int(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH-1);
 				}
 			}
 			update_selection(oldpos, pos, &selectionstart, &selectionend);
@@ -483,7 +492,7 @@ int main(int argc, char* argv[]){
 			int i;
 			int oldpos = pos;
 			if(softnewline == TRUE){
-				int w = getw(textbuffer, pos);
+				int w = get_column_position(textbuffer, pos);
 				for(i = 0; i < SCREEN_HEIGHT / CHAR_HEIGHT; i++)
 					pos = nextline(textbuffer, pos);
 				pos = gotow(textbuffer, pos, w);
@@ -496,7 +505,7 @@ int main(int argc, char* argv[]){
 				if(w != getw_nosoftbreak(textbuffer, pos)){
 					cursorscreencol -= w - getw_nosoftbreak(textbuffer, pos);
 					if(cursorscreencol < 0)
-						cursorscreencol = min(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH-1);
+						cursorscreencol = min_int(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH-1);
 				}
 			}
 			update_selection(oldpos, pos, &selectionstart, &selectionend);
@@ -530,7 +539,7 @@ int main(int argc, char* argv[]){
 			else{
 				if((pos = checkednextline_nosoftbreak(textbuffer, pos) - 1) == -1)
 					pos = strlen(textbuffer);
-				cursorscreencol = min(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH - 1);
+				cursorscreencol = min_int(getw_nosoftbreak(textbuffer, pos), SCREEN_WIDTH/CHAR_WIDTH - 1);
 			}
 			selectionend = pos;
 			if(!isKeyPressed(KEY_NSPIRE_SHIFT))
@@ -598,14 +607,14 @@ int main(int argc, char* argv[]){
 					delaycounter = DELAY_AFTER;
 				blockkey = arrowbuf;
 				if(arrowbuf == ARROW_RIGHT_NUM){
-					if(pos < strlen(textbuffer)){
+					if((size_t)pos < strlen(textbuffer)){
 						if(textbuffer[pos] == '\n'){
 							cursorscreenrow++;
 							cursorscreencol = 0;
 						}
 						else if(textbuffer[pos] == '\t'){
 							if(softnewline == TRUE)
-								cursorscreencol += TAB_WIDTH - getw(textbuffer, pos) % TAB_WIDTH;
+								cursorscreencol += TAB_WIDTH - get_column_position(textbuffer, pos) % TAB_WIDTH;
 							else
 								cursorscreencol += TAB_WIDTH - getw_nosoftbreak(textbuffer, pos) % TAB_WIDTH;
 						}
@@ -624,7 +633,7 @@ int main(int argc, char* argv[]){
 						}
 						else if(textbuffer[pos] == '\t'){
 							if(softnewline == TRUE)
-								cursorscreencol -= TAB_WIDTH - getw(textbuffer, pos) % TAB_WIDTH;
+								cursorscreencol -= TAB_WIDTH - get_column_position(textbuffer, pos) % TAB_WIDTH;
 							else
 								cursorscreencol -= TAB_WIDTH - getw_nosoftbreak(textbuffer, pos) % TAB_WIDTH;
 						}

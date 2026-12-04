@@ -5,6 +5,20 @@
 
 #define STR_SELECTION_COLOR (has_colors?0b011101111111111:0xA)
 
+size_t screen_buffer_size(void){
+    return has_colors
+        ? SCREEN_WIDTH * SCREEN_HEIGHT * sizeof(uint16_t)
+        : SCREEN_WIDTH * SCREEN_HEIGHT / 2;
+}
+
+int init_display(void){
+    return lcd_init(has_colors ? SCR_320x240_565 : SCR_320x240_4);
+}
+
+void present_screen(void* scrbuf){
+    lcd_blit(scrbuf, has_colors ? SCR_320x240_565 : SCR_320x240_4);
+}
+
 inline uint16_t getPixelBuf(void* scrbuf, unsigned x, unsigned y){
 	if(x < SCREEN_WIDTH && y < SCREEN_HEIGHT){
         if(!has_colors){
@@ -24,7 +38,7 @@ inline uint16_t getPixelBuf(void* scrbuf, unsigned x, unsigned y){
     return 0;
 }
 
-inline void setPixelBuf(void* scrbuf, unsigned x, unsigned y, uint16_t color){
+void setPixelBuf(void* scrbuf, unsigned x, unsigned y, uint16_t color){
     if(x < SCREEN_WIDTH && y < SCREEN_HEIGHT){
         if(!has_colors){
             uint8_t* p = (uint8_t*) scrbuf + (x >> 1) + (y << 7) + (y << 5);
@@ -246,12 +260,12 @@ void dispCursor_nosoftbreak(void* scrbuf, int offset, char* displinep, int curso
     dispVertLine(scrbuf, cursorscreencol*CHAR_WIDTH, row*CHAR_HEIGHT, CHAR_HEIGHT, 0x0);
 }
 
-inline void dispHorizLine(void* scrbuf, int x, int y, int l, int color){
+void dispHorizLine(void* scrbuf, int x, int y, int l, int color){
     while(l--)
         setPixelBuf(scrbuf, x++, y, color);
 }
 
-inline void dispVertLine(void* scrbuf, int x, int y, int l, int color){
+void dispVertLine(void* scrbuf, int x, int y, int l, int color){
     while(l--)
         setPixelBuf(scrbuf, x, y++, color);
 }

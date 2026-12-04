@@ -62,27 +62,28 @@ void get_filesize(const char *path, char* buffer){
 }
 
 int get_filenames(char* folder, char** filenames){
-	DIR* dp;
-	struct dirent* ep;
+	NUC_DIR* dp;
+	struct nuc_dirent* ep;
 	int i;
     chdir(folder);
-	dp = opendir(folder);
+	dp = nuc_opendir(folder);
 	if(dp == NULL){
-		printf("opendir error\n");
+		printf("directory open error\n");
 		return -1;
 	}
-	for(i=0; (ep = readdir(dp)) != NULL; i++){
+	for(i=0; (ep = nuc_readdir(dp)) != NULL; i++){
 		char* entryname = (char*) malloc(strlen(ep->d_name) + 1);
 		if(entryname == NULL){
 			printf("malloc error\n");
 			filenames[i] = NULL;
 			free_filenames(filenames);
+			nuc_closedir(dp);
 			return -1;
 		}
 		strcpy(entryname, ep->d_name);
 		filenames[i] = entryname;
 	}
-	closedir(dp);
+	nuc_closedir(dp);
 	filenames[i] = NULL;
 	return i;
 }
@@ -107,7 +108,7 @@ int get_filenames(char* folder, char** filenames){
 }*/
 
 int filebrowser(void* scrbuf, char* file, char* title){
-    char currentdir[FILENAME_MAX+1];
+    char currentdir[FILENAME_MAX+1] = "";
     char* filenames[1024];
     char filenameinput[FILENAME_MAX+1] = "";
 	char blockc = '\0';
@@ -119,8 +120,9 @@ int filebrowser(void* scrbuf, char* file, char* title){
     int inputpause = 0;
     NU_Current_Dir("A:", currentdir);
     num_files = get_filenames(currentdir, filenames);
-    if(num_files == -1)
+    if(num_files == -1){
         return 1;
+    }
 
 	int fps = 0;
 	uint32_t oldtime = 0;
@@ -133,7 +135,7 @@ int filebrowser(void* scrbuf, char* file, char* title){
         ++fps;
 
         //disp:
-        memset(scrbuf, 0xFF, SCREEN_BYTES_SIZE);
+        memset(scrbuf, 0xFF, screen_buffer_size());
         filledRect(scrbuf, 0, TITLE_Y, SCREEN_WIDTH, TITLE_HEIGHT, 0);
         dispStringColor(scrbuf, 4, (TITLE_HEIGHT-CHAR_HEIGHT)/2, title, has_colors?0xFFFF:0xF, 0);
         dispHorizLine(scrbuf, 0, DIR_Y+DIR_HEIGHT-1, 320, 0);
@@ -166,7 +168,7 @@ int filebrowser(void* scrbuf, char* file, char* title){
                 }
             }
         }
-        memcpy(SCREEN_BASE_ADDRESS, scrbuf, SCREEN_BYTES_SIZE);
+        present_screen(scrbuf);
 
 
 		//input
@@ -257,7 +259,7 @@ int filebrowser(void* scrbuf, char* file, char* title){
 				return 0;
 			}
 		}
-		sleep(10);
+		msleep(10);
     }
 
 	free_filenames(filenames);

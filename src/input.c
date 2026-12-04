@@ -192,7 +192,7 @@ char readc(){
         }
         putChar(scrbuf, x + i * CHAR_WIDTH, y, ' ');
         dispString(scrbuf, x, y, str);
-        memcpy(SCREEN_BASE_ADDRESS, scrbuf, SCREEN_BYTES_SIZE);
+        present_screen(scrbuf);
     }
     str[i] = '\0';
     return str;

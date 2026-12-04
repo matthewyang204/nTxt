@@ -1,13 +1,13 @@
 #ifndef _UTILS_H_
 #define _UTILS_H_
 
-inline void insert(char* buffer, int position, char ins);
+void insert(char* buffer, int position, char ins);
 
-inline void insertstr(char* buffer, int position, char* ins);
+void insertstr(char* buffer, int position, char* ins);
 
-inline char delchar(char* buffer, int position);
+char delchar(char* buffer, int position);
 
-inline void delselection(char* buffer, int startoffset, int endoffset);
+void delselection(char* buffer, int startoffset, int endoffset);
 
 
 char* getline(char* buffer, int position, int cursorscreenrow);//returns pointer to first character of screen containing position in row=cursorscreenrow

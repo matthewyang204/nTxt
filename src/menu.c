@@ -13,8 +13,11 @@ int dispMenu(void* scrbuf, int x, int y, const char* entrylist[], int selected){
     int w = 0;
     int i;
 
-	for(i=0; entrylist[i][0] != '\0'; i++)
-		w = max(w, strlen(entrylist[i]));
+	for(i=0; entrylist[i][0] != '\0'; i++){
+        size_t entry_width = strlen(entrylist[i]);
+        if(entry_width > (size_t)w)
+            w = (int)entry_width;
+    }
     h = i*(CHAR_HEIGHT + 4);
     w = 2 + (w + 1)*CHAR_WIDTH;
 
@@ -47,10 +50,10 @@ int menu(void* scrbuf, const char* menuentries[]){
     int inputpause = INPUTPAUSE;
 
     while(1){
-        sleep(10);//results in around 63 fps
+        msleep(10);//results in around 63 fps
 
         lastitem = dispMenu(scrbuf, 0, 0, menuentries, selecteditem);
-        memcpy(SCREEN_BASE_ADDRESS, scrbuf, SCREEN_BYTES_SIZE);
+        present_screen(scrbuf);
 
 		//closing menu:
 		if(isKeyPressed(KEY_NSPIRE_ESC) || on_key_pressed())

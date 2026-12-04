@@ -2,26 +2,26 @@
 #include "utils.h"
 #include "navigation.h"
 
-inline void insert(char* buffer, int position, char ins){
+void insert(char* buffer, int position, char ins){
     memmove(buffer + position + 1, buffer + position, strlen(buffer) - position + 1);
     *(buffer + position) = ins;
 }
 
-inline void insertstr(char* buffer, int position, char* ins){
+void insertstr(char* buffer, int position, char* ins){
     memmove(buffer + position + strlen(ins), buffer + position, strlen(buffer) - position + 1);//move everything including null char!
     memcpy(buffer + position, ins, strlen(ins));
 }
 
-inline char delchar(char* buffer, int position){
+char delchar(char* buffer, int position){
     char deletedchar = buffer[position-1];
-    if(position != strlen(buffer))
+    if((size_t)position != strlen(buffer))
         memmove(buffer + position - 1, buffer + position, strlen(buffer) - position + 1);
     else
         *(buffer + position - 1) = '\0';
     return deletedchar;
 }
 
-inline void delselection(char* buffer, int startoffset, int endoffset){
+void delselection(char* buffer, int startoffset, int endoffset){
     if(buffer[endoffset] != '\0')
         memmove(buffer+startoffset, buffer+endoffset, strlen(buffer) - endoffset + 1);//move everything after selection (including null character)
     else
@@ -80,7 +80,7 @@ char* strrstr(char* s1, char* s2){
     return p;
 }
 
-inline int case_insensitive_chrcmp(char c1, char c2){
+static inline int case_insensitive_chrcmp(char c1, char c2){
 	if((c1&0x5F) >= 'A' && (c1&0x5F) <= 'Z')//if comparing letters, do it case-insensitively
 		return (c1&0x5F) - (c2&0x5F);
 	return c1 - c2;//else just normally

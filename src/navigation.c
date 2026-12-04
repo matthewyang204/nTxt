@@ -2,13 +2,13 @@
 #include "navigation.h"
 #include "output.h"
 
-inline int countsoftnewl(char* textbuffer){//returns number of lines textbuffer uses or SCREEN_HEIGHT/CHAR_HEIGHT - 1 if the whole screen is used
+int countsoftnewl(char* textbuffer){//returns number of lines textbuffer uses or SCREEN_HEIGHT/CHAR_HEIGHT - 1 if the whole screen is used
     int pos = 0, line = 0;
     for(;(pos = checkednextline(textbuffer, pos)) != 0 && line < SCREEN_HEIGHT/CHAR_HEIGHT - 1; line++);
     return line;
 }
 
-inline int countnewl(char* textbuffer){//returns number of lines textbuffer uses in nosoftbreak mode or SCREEN_HEIGHT/CHAR_HEIGHT - 1 if the whole screen is used
+int countnewl(char* textbuffer){//returns number of lines textbuffer uses in nosoftbreak mode or SCREEN_HEIGHT/CHAR_HEIGHT - 1 if the whole screen is used
     int pos = 0, line = 0;
     for(;(pos = checkednextline_nosoftbreak(textbuffer, pos)) != 0 && line < SCREEN_HEIGHT/CHAR_HEIGHT - 1; line++);
     return line;
@@ -42,11 +42,11 @@ int getnum(char* textbuffer, int pos){
     return num;
 }
 
-inline int currentline(char* textbuffer, int pos){
+int currentline(char* textbuffer, int pos){
     return pos - getnum(textbuffer, pos);
 }
 
-inline int currentline_nosoftbreak(const char* textbuffer, int pos){
+int currentline_nosoftbreak(const char* textbuffer, int pos){
     pos--;
     while(pos >= 0 && textbuffer[pos] != '\n')
         pos--;
@@ -120,7 +120,7 @@ int nextline_nosoftbreak(char* textbuffer, int pos){//if in last line, returns l
     return checkednextline_nosoftbreak(textbuffer, pos);
 }
 
-int getw(char* textbuffer, int pos){//how many characters into the line is pos
+int get_column_position(char* textbuffer, int pos){//how many characters into the line is pos
     int tmppos = currentline_nosoftbreak(textbuffer, pos);
     int w = 0;
     while(tmppos <= pos){
@@ -186,7 +186,7 @@ int gotow_nosoftbreak(char* textbuffer, int pos, int w){//returns position of ch
 }
 
 int go_down(char* textbuffer, int pos){
-    int w = getw(textbuffer, pos);
+    int w = get_column_position(textbuffer, pos);
     pos = nextline(textbuffer, pos);
     return gotow(textbuffer, pos, w);
 }
@@ -198,7 +198,7 @@ int go_down_nosoftbreak(char* textbuffer, int pos){
 }
 
 int go_up(char* textbuffer, int pos){
-    int w = getw(textbuffer, pos);
+    int w = get_column_position(textbuffer, pos);
     pos = prevline(textbuffer, pos);
     return gotow(textbuffer, pos, w);
 }

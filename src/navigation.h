@@ -1,9 +1,9 @@
 #ifndef _NAVIGATION_H_
 #define _NAVIGATION_H_
 
-inline int countsoftnewl(char* textbuffer);
+int countsoftnewl(char* textbuffer);
 
-inline int countnewl(char* textbuffer);
+int countnewl(char* textbuffer);
 
 
 int prevline(char* textbuffer, int pos);
@@ -11,9 +11,9 @@ int prevline(char* textbuffer, int pos);
 int prevline_nosoftbreak(char* textbuffer, int pos);
 
 
-inline int currentline(char* textbuffer, int pos);
+int currentline(char* textbuffer, int pos);
 
-inline int currentline_nosoftbreak(const char* textbuffer, int pos);
+int currentline_nosoftbreak(const char* textbuffer, int pos);
 
 
 int checkednextline(char* textbuffer, int pos);//if in last line, returns 0
@@ -26,7 +26,7 @@ int nextline(char* textbuffer, int pos);//if in last line, returns start of last
 int nextline_nosoftbreak(char* textbuffer, int pos);
 
 
-int getw(char* textbuffer, int pos);
+int get_column_position(char* textbuffer, int pos);
 
 int getw_nosoftbreak(const char* textbuffer, int pos);
 
